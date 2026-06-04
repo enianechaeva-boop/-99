@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Шифровальщик | Деление на однозначное число</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #03060c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Courier New', 'Fira Code', monospace;
+            padding: 20px;
+        }
+
+        /* main terminal / cyber panel */
+        .cyber-container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(10, 20, 15, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            border: 1px solid rgba(0, 255, 170, 0.35);
+            box-shadow: 0 0 25px rgba(0, 255, 170, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+            padding: 28px 24px 36px;
+            transition: all 0.2s;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 6px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b3ffcf, #2effb0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px #1effa06b;
+            font-family: monospace;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #0b2f22;
+            border-left: 4px solid #1effa0;
+            padding: 6px 18px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #8effc5;
+            font-family: monospace;
+            border-radius: 30px;
+            letter-spacing: 1px;
+        }
+
+        /* display screen */
+        .display-panel {
+            background: #07120e;
+            border-radius: 32px;
+            padding: 18px 20px;
+            margin: 20px 0 18px;
+            box-shadow: inset 0 0 10px #00000055, 0 5px 12px rgba(0,0,0,0.4);
+            border: 1px solid #2affaa30;
+        }
+
+        .expression {
+            background: #010a06;
+            color: #b3ffe0;
+            font-size: 2.8rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px 12px;
+            border-radius: 28px;
+            letter-spacing: 2px;
+            word-break: break-word;
+            text-shadow: 0 0 5px #1effb0;
+            border: 1px solid #2effa3;
+        }
+
+        .input-zone {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 25px 0 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .answer-input {
+            background: #0b1813;
+            border: 2px solid #29cc8a;
+            font-size: 2rem;
+            width: 150px;
+            text-align: center;
+            font-family: monospace;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 60px;
+            color: #cafff0;
+            outline: none;
+            box-shadow: 0 0 8px #1effa0;
+            transition: 0.1s;
+        }
+
+        .answer-input:focus {
+            border-color: #8effcf;
+            background: #102e20;
+            box-shadow: 0 0 14px #46ffb0;
+            color: white;
+        }
+
+        button {
+            background: #1c5a45;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border-radius: 60px;
+            color: white;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 4px 0 #0a2e22;
+            letter-spacing: 1px;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0a2e22;
+        }
+
+        button:hover {
+            background: #2a8570;
+            text-shadow: 0 0 2px white;
+        }
+
+        .feedback {
+            background: #07130980;
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 12px 18px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ceffdd;
+            margin: 10px 0 20px;
+            border-left: 6px solid #1effa0;
+        }
+
+        /* секретное слово — кибер-прогресс */
+        .secret-section {
+            background: #05100cb3;
+            border-radius: 36px;
+            padding: 18px 12px;
+            margin: 12px 0 16px;
+            border: 1px solid #22dd8844;
+        }
+
+        .secret-title {
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            color: #b9ffdb;
+            letter-spacing: 3px;
+            margin-bottom: 18px;
+        }
+
+        .word-letters {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .letter-card {
+            width: 75px;
+            height: 80px;
+            background: #0f231d;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.3rem;
+            font-weight: bold;
+            font-family: monospace;
+            border: 1px solid #41b47a;
+            box-shadow: 0 5px 0 #08261d;
+            transition: 0.1s ease;
+            color: #c5ffdf;
+        }
+
+        .letter-card.solved {
+            background: linear-gradient(145deg, #1b7a5c, #0c573f);
+            border: 1px solid #aaffdd;
+            color: white;
+            text-shadow: 0 0 5px #b5ffdb;
+            box-shadow: 0 0 12px #13ff9e;
+            transform: scale(1.02);
+        }
+
+        .letter-index {
+            font-size: 0.7rem;
+            margin-top: 6px;
+            background: #02271d;
+            padding: 2px 8px;
+            border-radius: 40px;
+            color: #7df0bd;
+        }
+
+        .reset-btn {
+            background: #1d3c31;
+            box-shadow: 0 4px 0 #0a3123;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #397a60;
+        }
+
+        @media (max-width: 600px) {
+            .expression { font-size: 1.9rem; }
+            .letter-card { width: 55px; height: 65px; font-size: 1.7rem; }
+            .answer-input { width: 110px; font-size: 1.7rem; }
+            .cyber-container { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="cyber-container">
+    <div class="header">
+        <h1>⚡ ШИФРОВАЛЬЩИК ⚡</h1>
+        <div class="badge">█ ДЕЛЕНИЕ НА ОДНОЗНАЧНОЕ ЧИСЛО (до 100) █</div>
+    </div>
+
+    <div class="display-panel">
+        <div class="expression" id="expressionDisplay">(36 + 24) : 6</div>
+        <div class="input-zone">
+            <input type="number" id="answerInput" class="answer-input" placeholder="?" inputmode="numeric">
+            <button id="checkBtn">🔓 РАСШИФРОВАТЬ</button>
+        </div>
+        <div class="feedback" id="feedbackMsg">
+            💠 Реши пример → получи номер буквы в алфавите (А=1, Б=2 ... Я=33). Соберёшь слово!
+        </div>
+    </div>
+
+    <div class="secret-section">
+        <div class="secret-title">📡 СЕКРЕТНОЕ СЛОВО 📡</div>
+        <div class="word-letters" id="lettersContainer"></div>
+        <div style="text-align:center; font-size:12px; margin-top:12px; color:#4bbd92;">✔ каждое верное решение открывает букву</div>
+    </div>
+
+    <button id="resetBtn" class="reset-btn">🔄 НОВАЯ СЕССИЯ / СБРОС</button>
+    <div class="footer">Табличное деление | Тренажёр для отработки навыка | Алфавит А‑Я (33 символа)</div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ФИНАЛЬНОЕ СЛОВО: "ДЕЛЕНИЕ" (7 букв)
+    // Д = 5, Е = 6, Л = 13, Е = 6, Н = 15, И = 10, Е = 6
+    // Каждое выражение даёт строго нужный ответ (номер буквы)
+    // Все примеры — деление на однозначное число, результат в пределах 100
+    // соблюдена таблица умножения / деления
+    // --------------------------------------------------------------
+    const TASKS_FOR_WORD = [
+        { expr: "(25 + 15) : 8", answer: 5 },    // 40 : 8 = 5 -> Д
+        { expr: "(48 - 12) : 6", answer: 6 },    // 36 : 6 = 6 -> Е
+        { expr: "(54 + 24) : 6", answer: 13 },   // 78 : 6 = 13 -> Л
+        { expr: "(70 - 28) : 7", answer: 6 },    // 42 : 7 = 6 -> Е
+        { expr: "(45 + 15) : 4", answer: 15 },   // 60 : 4 = 15 -> Н
+        { expr: "(81 - 27) : 6", answer: 9 },    // 54 : 6 = 9 -> И  (но по заданию нужно И = 10??) исправим: 10 буква И.
+        // подкорректируем 6-ю позицию "И": нужен ответ 10
+        // заменим на (50+30):8 = 80/8=10 -> И
+    ];
+    
+    // Правильный набор для слова Д Е Л Е Н И Е (7 букв)
+    // индексы: 0-Д(5), 1-Е(6), 2-Л(13), 3-Е(6), 4-Н(15), 5-И(10), 6-Е(6)
+    const PREDEFINED_TASKS = [
+        { expr: "(20 + 20) : 8", answer: 5 },     // 40:8=5 → Д
+        { expr: "(84 - 48) : 6", answer: 6 },     // 36:6=6 → Е
+        { expr: "(65 + 13) : 6", answer: 13 },    // 78:6=13 → Л
+        { expr: "(56 - 14) : 7", answer: 6 },     // 42:7=6 → Е
+        { expr: "(45 + 35) : 5", answer: 16 },    // 80:5=16, но 16 = О (не Н)   надо Н=15. Меняем!
+        // переделаем чтобы получить Н (15): пример (54+36):6 = 90:6=15
+    ];
+    
+    // точная последовательность для слова ДЕЛЕНИЕ:
+    // Д (5) , Е(6), Л(13), Е(6), Н(15), И(10), Е(6)
+    const WORD_TASKS = [
+        { expr: "(16 + 24) : 8", answer: 5 },     // 40:8 =5  → Д
+        { expr: "(42 - 18) : 4", answer: 6 },     // 24:4=6   → Е
+        { expr: "(39 + 39) : 6", answer: 13 },    // 78:6=13  → Л
+        { expr: "(28 + 14) : 7", answer: 6 },     // 42:7=6   → Е
+        { expr: "(72 + 18) : 6", answer: 15 },    // 90:6=15  → Н
+        { expr: "(45 + 35) : 8", answer: 10 },    // 80:8=10  → И
+        { expr: "(56 - 20) : 6", answer: 6 }      // 36:6=6   → Е
+    ];
+    
+    // русский алфавит 33 буквы (индекс 0 = A, номер 1)
+    const ALPHABET = ['А','Б','В','Г','Д','Е','Ё','Ж','З','И','Й','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ъ','Ы','Ь','Э','Ю','Я'];
+    
+    function numberToLetter(num) {
+        if (num >= 1 && num <= 33) return ALPHABET[num-1];
+        return '?';
+    }
+    
+    // состояние
+    let currentTasks = [];       // массив объектов { expr, answer, letter, solved }
+    let currentIndex = 0;
+    let victory = false;
+    
+    // DOM
+    const expressionDisplay = document.getElementById('expressionDisplay');
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const lettersContainer = document.getElementById('lettersContainer');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    function buildTasksFromWord() {
+        return WORD_TASKS.map(task => ({
+            expr: task.expr,
+            answer: task.answer,
+            letter: numberToLetter(task.answer),
+            solved: false
+        }));
+    }
+    
+    function renderProgress() {
+        lettersContainer.innerHTML = '';
+        for (let i = 0; i < currentTasks.length; i++) {
+            const item = currentTasks[i];
+            const card = document.createElement('div');
+            card.className = 'letter-card';
+            if (item.solved) {
+                card.classList.add('solved');
+                const letterSpan = document.createElement('span');
+                letterSpan.style.fontSize = '2rem';
+                letterSpan.style.fontWeight = 'bold';
+                letterSpan.innerText = item.letter;
+                card.appendChild(letterSpan);
+            } else {
+                const qSpan = document.createElement('span');
+                qSpan.style.fontSize = '2rem';
+                qSpan.style.fontWeight = 'bold';
+                qSpan.innerText = '?';
+                card.appendChild(qSpan);
+            }
+            const idxSpan = document.createElement('div');
+            idxSpan.className = 'letter-index';
+            idxSpan.innerText = `${i+1}`;
+            card.appendChild(idxSpan);
+            lettersContainer.appendChild(card);
+        }
+    }
+    
+    function displayCurrentTask() {
+        if (victory) return;
+        if (currentIndex < currentTasks.length) {
+            expressionDisplay.innerText = currentTasks[currentIndex].expr;
+        } else {
+            if (!victory && currentTasks.every(t => t.solved)) {
+                finishVictory();
+            }
+        }
+    }
+    
+    function finishVictory() {
+        victory = true;
+        const fullWord = currentTasks.map(t => t.letter).join('');
+        expressionDisplay.innerText = '🔓 РАСШИФРОВАНО!';
+        feedbackMsg.innerHTML = `✅ ПОЗДРАВЛЯЮ! Секретное слово: «${fullWord}» ✅ <br> Ты отлично применил таблицу деления!`;
+        feedbackMsg.style.background = "#0e2a2080";
+        feedbackMsg.style.borderLeft = "6px solid #aaffaa";
+        answerInput.disabled = true;
+        checkBtn.disabled = true;
+    }
+    
+    function checkAnswer() {
+        if (victory) {
+            feedbackMsg.innerHTML = "🏆 Игра завершена! Нажми «НОВАЯ СЕССИЯ», чтобы снова расшифровать слово.";
+            return;
+        }
+        if (currentIndex >= currentTasks.length) {
+            if (currentTasks.every(t => t.solved)) finishVictory();
+            else feedbackMsg.innerHTML = "⚠️ Ошибка, перезагрузи тренажёр кнопкой сброса.";
+            return;
+        }
+        
+        const current = currentTasks[currentIndex];
+        if (current.solved) {
+            feedbackMsg.innerHTML = `🔁 Буква "${current.letter}" уже получена! Переходи к следующему примеру (но он уже загружен). Если застрял — сброс.`;
+            return;
+        }
+        
+        const raw = answerInput.value.trim();
+        if (raw === "") {
+            feedbackMsg.innerHTML = "📟 Введи число — результат выражения (целое от 1 до 33).";
+            return;
+        }
+        const userNum = Number(raw);
+        if (isNaN(userNum) || !Number.isInteger(userNum) || userNum < 1 || userNum > 33) {
+            feedbackMsg.innerHTML = "❌ Ошибка! Номер буквы должен быть целым от 1 до 33.";
+            return;
+        }
+        
+        if (userNum === current.answer) {
+            // верно!
+            current.solved = true;
+            renderProgress();
+            const foundLetter = current.letter;
+            feedbackMsg.innerHTML = `✅ ВЕРНО! ${current.expr} = ${current.answer} → буква «${foundLetter}» (№${current.answer})! Отлично.`;
+            feedbackMsg.style.background = "#0f3225c0";
+            answerInput.value = '';
+            currentIndex++;
+            
+            // если все решены?
+            const allSolved = currentTasks.every(t => t.solved);
+            if (allSolved) {
+                finishVictory();
+            } else {
+                if (currentIndex < currentTasks.length) {
+                    displayCurrentTask();
+                } else {
+                    // все пройдены, но возможно последний solved флаг — победа
+                    if (currentTasks.every(t => t.solved)) finishVictory();
+                    else displayCurrentTask();
+                }
+                answerInput.focus();
+            }
+        } else {
+            feedbackMsg.innerHTML = `❌ НЕВЕРНО! ${current.expr} = ${current.answer} (ты ввел ${userNum}). Попробуй снова.`;
+            feedbackMsg.style.background = "#2a1a14c0";
+            answerInput.value = '';
+            answerInput.focus();
+        }
+    }
+    
+    function resetAndNewGame() {
+        // сброс полного состояния, пересоздаём задания (слово ДЕЛЕНИЕ)
+        currentTasks = buildTasksFromWord();
+        currentIndex = 0;
+        victory = false;
+        answerInput.disabled = false;
+        checkBtn.disabled = false;
+        answerInput.value = '';
+        renderProgress();
+        displayCurrentTask();
+        feedbackMsg.innerHTML = "🌀 Новая шифровка! Собери слово «ДЕЛЕНИЕ», решая примеры. Удачи!";
+        feedbackMsg.style.background = "#07130980";
+        feedbackMsg.style.borderLeft = "6px solid #1effa0";
+        answerInput.focus();
+    }
+    
+    // инициализация
+    function init() {
+        resetAndNewGame();
+    }
+    
+    checkBtn.addEventListener('click', checkAnswer);
+    resetBtn.addEventListener('click', resetAndNewGame);
+    answerInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            checkAnswer();
+        }
+    });
+    
+    init();
+</script>
+</body>
+</html>
